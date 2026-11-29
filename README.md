@@ -120,6 +120,18 @@ Shell commands run without a terminal: they get no input, most tools are told to
 
 In a session, the conversation carries over between prompts. A single-task run starts fresh.
 
+### Project instructions
+
+If the folder you run Kivo in has an `AGENTS.md`, Kivo adds its contents to the model's instructions. Use it to tell Kivo how your project works: the test and build commands, style rules, folders it shouldn't touch. Other coding agents read `AGENTS.md` too, so one file can serve all of them.
+
+Some guidelines:
+
+- Keep it short. The file is sent with every request, so every line costs tokens on every turn.
+- Write what the model can't work out from the code: commands, conventions, things to avoid.
+- Kivo reads the file when a task starts, so edits apply from your next prompt.
+
+The file is guidance for the model, not a rule Kivo enforces: "don't touch `migrations/`" works as well as the model follows it. Only the project root is read for now. An `AGENTS.md` in a repo you didn't write becomes part of the agent's instructions, so trust it as you would the repo's code. Approvals still apply to every change and command.
+
 ## How it works
 
 Kivo runs one loop:
@@ -185,6 +197,7 @@ export type AgentEvent =
 src/
   agent/
     loop.ts        runAgent: the agent loop and system prompt
+    instructions.ts  AGENTS.md from the project root
     models.ts      providers, their API keys, model and reasoning settings
     catalog.ts     model list from models.dev: context windows and prices
     tools.ts       tool definitions, executor, approval requests
