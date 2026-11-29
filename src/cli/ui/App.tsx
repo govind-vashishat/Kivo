@@ -39,6 +39,7 @@ export function App({ initialTask, autoApprove = false, modelSettings }: AppProp
     const [settings, setSettings] = useState(modelSettings);
     const [catalog, setCatalog] = useState<CatalogState>("loading");
     const [picker, setPicker] = useState<{ query: string; index: number } | null>(null);
+    const [finished, setFinished] = useState(false);
 
     const context = useRef(new ContextManager()); // one conversation per session
     const toolStarts = useRef(new Map<string, { name: string; input: unknown }>());
@@ -275,11 +276,15 @@ export function App({ initialTask, autoApprove = false, modelSettings }: AppProp
     // biome-ignore lint/correctness/useExhaustiveDependencies: must run exactly once, on mount
     useEffect(() => {
         if (initialTask) {
-            void run(initialTask).then(() => exit());
+            void run(initialTask).then(() => setFinished(true));
             return;
         }
         loadCatalog().then(setCatalog, (err) => setCatalog({ error: describeError(err) }));
     }, []);
+    
+    useEffect(() => {
+        if(finished) exit();
+    }, [finished, exit]);
 
     return (
         <>
