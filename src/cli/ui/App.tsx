@@ -281,9 +281,9 @@ export function App({ initialTask, autoApprove = false, modelSettings }: AppProp
         }
         loadCatalog().then(setCatalog, (err) => setCatalog({ error: describeError(err) }));
     }, []);
-    
+
     useEffect(() => {
-        if(finished) exit();
+        if (finished) exit();
     }, [finished, exit]);
 
     return (
