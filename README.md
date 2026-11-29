@@ -197,6 +197,7 @@ export type AgentEvent =
 src/
   agent/
     loop.ts        runAgent: the agent loop and system prompt
+    prompt.ts      the system prompt
     instructions.ts  AGENTS.md from the project root
     models.ts      providers, their API keys, model and reasoning settings
     catalog.ts     model list from models.dev: context windows and prices
