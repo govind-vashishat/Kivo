@@ -2,6 +2,7 @@ import { generateText, type ToolResultPart } from "ai";
 import { type CompactSettings, clearOldToolOutput, compactSettings } from "./compaction";
 import { ContextManager } from "./context";
 import type { AgentEvent, AgentEventListener } from "./events";
+import { loadInstructions } from "./instructions";
 import { loadModelSettings, type Model, type ModelSettings } from "./models";
 import { ownReasoningOnly } from "./reasoning";
 import {
@@ -40,8 +41,11 @@ export interface RunResult {
     compaction: CompactSettings & { count: number };
 }
 
-function systemPrompt(model: Model): string {
+function systemPrompt(model: Model, instructions: string | null): string {
     const today = new Date().toISOString().slice(0, 10);
+    const project = instructions
+        ? `\n\nThe project has an AGENTS.md file in its root with instructions from its maintainers. Follow them for this project; the rules above about running commands and file paths still apply.\n\n${instructions}`
+        : "";
     return `You are Kivo, a terminal coding agent. You run on ${model.provider.label}'s ${model.id} model, inside the user's project folder, which is your working directory. You can read, write and edit files and run shell commands there, and the user approves each change before it happens. If asked what you are, say this briefly in your own words.
 
 Work step by step: inspect files before editing, make the smallest change that solves the task, and verify your work by running tests or build commands. When a command fails, read the error output and fix the actual problem — do not guess blindly or claim success without verifying. Give file paths relative to the project folder (src/index.ts), never as absolute paths.
@@ -50,7 +54,7 @@ Today's date is ${today}. Your training data is older than that, so CLIs, instal
 
 Shell commands run without a terminal: they get no input and are stopped after ${COMMAND_TIMEOUT_MINUTES} minutes. Always pass non-interactive flags (such as --yes), and never start anything that keeps running, like a dev server or a watcher.
 
-Reply in plain text. The terminal does not render Markdown, so do not use **bold**, # headings or tables.`;
+Reply in plain text. The terminal does not render Markdown, so do not use **bold**, # headings or tables.${project}`;
 }
 
 export async function runAgent(opts: RunOptions): Promise<RunResult> {
@@ -61,6 +65,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
 
     const context = opts.context ?? new ContextManager();
     context.addUserMessage(task);
+    const instructions = await loadInstructions(cwd);
 
     const usage: TurnUsage[] = [];
     const compaction = { ...compactSettings(), count: 0 };
@@ -76,7 +81,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
         emit({ type: "thinking_start" });
         const result = await generateText({
             model: languageModel,
-            instructions: systemPrompt(model),
+            instructions: systemPrompt(model, instructions),
             messages: ownReasoningOnly(context.getItems(), model),
             tools: toolDefinitions,
             reasoning: reasoning === "default" ? "provider-default" : reasoning,
