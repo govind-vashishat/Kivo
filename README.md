@@ -15,12 +15,12 @@ kivo "the tests in test.js are failing, find and fix the bug"
 Kivo needs [Bun](https://bun.sh) 1.1 or later and an API key for OpenAI, Anthropic or DeepSeek.
 
 ```bash
-npm install -g kivocodes
+npm install -g kivoforge
 # or
-bun install -g kivocodes
+bun install -g kivoforge
 ```
 
-The npm package is `kivocodes`; the command it installs is `kivo`.
+The npm package is `kivoforge`; the command it installs is `kivo`.
 
 ### From source
 
