@@ -1,7 +1,7 @@
 {
   "name": "kivocodes",
   "version": "0.3.0",
-  "description": "Kivo — a minimal terminal coding agent, built by hand. Published as `kivoforge`; the command is `kivo`.",
+  "description": "Kivo — a minimal terminal coding agent, built by hand. Published as `kivocodes`; the command is `kivo`.",
   "type": "module",
   "license": "MIT",
   "author": "Govind Vashishat",
@@ -39,6 +39,7 @@
     "agent": "bun run src/cli/index.ts",
     "eval": "bun run evals/runner.ts",
     "build": "bun build --compile src/cli/index.ts --outfile kivo",
+    "build:npm": "bun run scripts/build-binaries.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit"
