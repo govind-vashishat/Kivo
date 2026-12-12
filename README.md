@@ -12,7 +12,7 @@ kivo "the tests in test.js are failing, find and fix the bug"
 
 ## Installation
 
-Kivo needs [Bun](https://bun.sh) 1.1 or later and an API key for OpenAI, Anthropic or DeepSeek.
+Kivo needs an API key for OpenAI, Anthropic or DeepSeek. You don't need Bun: npm installs a prebuilt binary for your machine (macOS, Linux or Windows).
 
 ```bash
 npm install -g kivocodes
