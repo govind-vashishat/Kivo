@@ -1,6 +1,6 @@
 {
   "name": "kivocodes",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Kivo — a minimal terminal coding agent, built by hand. Published as `kivocodes`; the command is `kivo`.",
   "type": "module",
   "license": "MIT",
