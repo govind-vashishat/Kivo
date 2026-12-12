@@ -5,10 +5,10 @@ import pkg from "../package.json";
 
 const targets = [
     { os: "darwin", cpu: "arm64", bunTarget: "bun-darwin-arm64" },
-    { os: "darwin", cpu: "x64", bunTarget: "bun-darwin-x64" },
-    { os: "linux", cpu: "x64", bunTarget: "bun-linux-x64" },
+    { os: "darwin", cpu: "x64", bunTarget: "bun-darwin-x64-baseline" },
+    { os: "linux", cpu: "x64", bunTarget: "bun-linux-x64-baseline" },
     { os: "linux", cpu: "arm64", bunTarget: "bun-linux-arm64" },
-    { os: "win32", cpu: "x64", bunTarget: "bun-windows-x64" },
+    { os: "win32", cpu: "x64", bunTarget: "bun-windows-x64-baseline" },
 ];
 
 if (process.platform !== "darwin") {
