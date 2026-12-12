@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
+import { constants } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -67,5 +68,18 @@ function run(command, commandArgs, shell = false) {
         console.error(` kivo failed to start ${command}: ${result.error.message}`);
         process.exit(1);
     }
+    if (result.signal) {
+        reportSignal(result.signal);
+        process.exit(128 + (constants.signals[result.signal] ?? 0));
+    }
     process.exit(result.status ?? 1);
+}
+
+function reportSignal(signal) {
+    if (signal === "SIGINT" || signal === "SIGTERM") return;
+    console.error(`\n kivo was stopped by ${signal}.`);
+    if (signal === "SIGKILL" && process.platform === "darwin") {
+        console.error(` On macOS this usually means the binary's code signature is invalid.
+ Please report it: https://github.com/govind-vashishat/Kivo/issues`);
+    }
 }
