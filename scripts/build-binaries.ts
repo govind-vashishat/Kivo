@@ -11,6 +11,11 @@ const targets = [
     { os: "win32", cpu: "x64", bunTarget: "bun-windows-x64" },
 ];
 
+if (process.platform !== "darwin") {
+    console.error("build:npm must run on macOS, to sign the darwin binaries (see top of file)");
+    process.exit(1);
+}
+
 const scope = "@kivocodes";
 const outDir = "dist/npm";
 
@@ -27,10 +32,15 @@ await rm(outDir, { recursive: true, force: true });
 for (const target of targets) {
     const platform = `${target.os}-${target.cpu}`;
     const dir = join(outDir, platform);
-    const binary = target.os === "win32" ? "kivo.exe" : "kivo";
+    const binary = join(dir, "bin", target.os === "win32" ? "kivo.exe" : "kivo");
 
     console.log(`building ${platform}`);
-    await $`bun build --compile --minify --target=${target.bunTarget} src/cli/index.ts --outfile ${join(dir, "bin", binary)}`.quiet();
+    await $`bun build --compile --minify --target=${target.bunTarget} src/cli/index.ts --outfile ${binary}`.quiet();
+
+    if (target.os === "darwin") {
+        await $`codesign --sign - --force ${binary}`.quiet();
+        await $`codesign --verify --strict ${binary}`.quiet();
+    }
 
     await writeJson(join(dir, "package.json"), {
         name: `${scope}/${platform}`,
