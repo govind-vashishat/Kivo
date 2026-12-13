@@ -31,14 +31,14 @@ bun install
 bun link
 ```
 
-### Standalone binary
+### Build a binary yourself
 
 ```bash
 bun run build
 ./kivo --help
 ```
 
-This builds a single executable (about 100 MB) for your platform that runs without Bun installed.
+This builds a single executable (about 100 MB) for your machine, the same kind npm installs.
 
 ## Configuration
 
@@ -58,7 +58,7 @@ Or put them in a `.env` file in the folder you run `kivo` from. Kivo checks at s
 | `ANTHROPIC_API_KEY` | none             | Needed for `anthropic/` models                                                          |
 | `DEEPSEEK_API_KEY`  | none             | Needed for `deepseek/` models                                                           |
 | `KIVO_MODEL`        | `openai/gpt-6-luna` | Model as `provider/model`, e.g. `anthropic/claude-sonnet-5-5`. A bare name means OpenAI |
-| `KIVO_REASONING`    | provider default    | `default`, `none`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max`                 |                 |                 |                 |                        |
+| `KIVO_REASONING`    | provider default | `default`, `none`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max`                 |
 | `DEBUG`             | off              | Set to `1` to show token usage for every step                                           |
 
 Flags and session commands override these, see [Choosing a model](#choosing-a-model).
@@ -161,7 +161,7 @@ Tool failures go back to the model as tool output instead of being thrown. A fai
 
 ### Context
 
-The full conversation is kept in `ContextManager` and sent with every request, instead of relying on server-side conversation state. That keeps context handling, including the planned compaction, in Kivo's control.
+The full conversation is kept in `ContextManager` and sent with every request, instead of relying on server-side conversation state. That keeps context handling, including compaction (off by default), in Kivo's control.
 
 ### Tools
 
@@ -182,11 +182,20 @@ The agent core in `src/agent/` imports nothing from the UI. It emits a typed eve
 export type AgentEvent =
     | { type: "turn_start"; step: number }
     | { type: "text_delta"; text: string }
-    | { type: "usage"; step: number; inputTokens: number; cachedInputTokens: number; outputTokens: number; reasoningTokens: number }
+    | {
+          type: "usage";
+          step: number;
+          inputTokens: number;
+          cachedInputTokens: number;
+          cacheWriteTokens: number;
+          outputTokens: number;
+          reasoningTokens: number;
+      }
     | { type: "tool_start"; name: string; input: unknown; id: string }
     | { type: "tool_result"; id: string; output: string; isError: boolean }
     | { type: "turn_end"; stopReason: string }
     | { type: "error"; message: string }
+    | { type: "compaction"; kind: "clear"; cleared: number; charsBefore: number; charsAfter: number }
     | { type: "thinking_start" }
     | { type: "thinking_end" };
 ```
@@ -196,11 +205,14 @@ export type AgentEvent =
 ```
 src/
   agent/
-    loop.ts        runAgent: the agent loop and system prompt
+    loop.ts        runAgent: the agent loop
     prompt.ts      the system prompt
     instructions.ts  AGENTS.md from the project root
     models.ts      providers, their API keys, model and reasoning settings
     catalog.ts     model list from models.dev: context windows and prices
+    cost.ts        cost of a run from token counts and prices
+    reasoning.ts   keeps only the current provider's reasoning in what is sent
+    compaction.ts  clears old tool output (off by default)
     tools.ts       tool definitions, executor, approval requests
     readonly.ts    which shell commands can run without asking
     context.ts     ContextManager: conversation state
@@ -216,7 +228,9 @@ src/
       Banner.tsx   logo and header
       theme.ts     colours
 bin/
-  kivo.mjs         launcher used by the npm package
+  kivo.mjs         launcher: runs the installed binary, or src/ with Bun in a clone
+scripts/
+  build-binaries.ts  builds the npm packages with a binary per platform
 evals/
   runner.ts        evaluation harness
   sandboxes/       small projects with known bugs
@@ -260,10 +274,10 @@ Before these results, the comparison found one difference: Haiku failed 12 of 88
 ## Roadmap
 
 - **v0.2 Long tasks (done):** longer eval sandboxes, context compaction measured with and without (off by default)
-- **v0.3 Any model:** model and reasoning from flags or `/model`, `/reasoning`; Anthropic and DeepSeek; the eval suite run on several models; a project instructions file
-- **v0.4 Smoother terminal:** streaming output, Ctrl-C to interrupt a running task
-- **v0.5 Knows your codebase:** a repo map, measured as fewer exploration steps
-- **v0.6 Web UI:** a local server streaming the same events to a browser
+- **v0.3 Any model (done):** model and reasoning from flags or `/model`, `/reasoning`; Anthropic and DeepSeek; the eval suite run on several models; a project instructions file. 0.3.1 added prebuilt binaries, so installing no longer needs Bun
+- **v0.4 Web UI:** a local server streaming the same events to a browser
+- **v0.5 Smoother terminal:** streaming output, Ctrl-C to interrupt a running task
+- **v0.6 Knows your codebase:** a repo map, measured as fewer exploration steps
 - Later: image input, memory across sessions
 
 ## License
