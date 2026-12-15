@@ -1,6 +1,4 @@
-// The Kivo cube as pixel art for the terminal banner, made from the logo image.
-// Each letter is one pixel and names a colour in COLORS (lighter letters first); "." is empty.
-// Generated from the logo PNG: swap this file to try another logo.
+// Banner pixel art: each letter is a colour in COLORS, "." is empty.
 export const MARK = [
     ".............jl.............",
     "...........hhhjlp...........",

@@ -53,11 +53,11 @@ export function ModelPicker({
             </Text>
 
             <Box marginY={1}>
-                <Text color={theme.mint} bold>
+                <Text color={theme.accent} bold>
                     ❯{" "}
                 </Text>
                 <Text color={theme.foreground}>{query}</Text>
-                <Text backgroundColor={theme.mint}> </Text>
+                <Text backgroundColor={theme.foreground}> </Text>
             </Box>
 
             {catalog === "loading" && (
@@ -118,7 +118,7 @@ function Row({
 
     return (
         <Text>
-            <Text color={theme.mint}>{selected ? "❯ " : "  "}</Text>
+            <Text color={theme.accent}>{selected ? "❯ " : "  "}</Text>
             <Text color={selected ? theme.foreground : noKey ? theme.faint : theme.strong}>
                 {entry.model.name.padEnd(nameWidth)}
             </Text>
