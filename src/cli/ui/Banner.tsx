@@ -1,41 +1,7 @@
 import { Box, Text } from "ink";
 import pkg from "../../../package.json";
+import { COLORS, MARK } from "./logo";
 import { theme } from "./theme";
-
-// The Kivo cube as pixel art, one character per pixel.
-// "M" = mint top face and prompt, "1" "2" "3" = the three slabs of the left face (lighter to
-// darker), "F" = the dark right face, "." = empty.
-const MARK = [
-    ".........MM.........",
-    ".......MMMMMM.......",
-    ".....MMMMMMMMMM.....",
-    "...MMMMMMMMMMMMMM...",
-    ".MMMMMMMMMMMMMMMMMM.",
-    "1MMMMMMMMMMMMMMMMMMF",
-    "111MMMMMMMMMMMMMMFFF",
-    "11111MMMMMMMMMMFFFFF",
-    ".111111MMMMMMFFFFFFF",
-    "2..111111MMFFFFFFFFF",
-    "222..11111FFMFFFFFFF",
-    "22222..111FFFMFFFFFF",
-    ".222222..1FFFFMFFFFF",
-    "3..222222.FFFMFFFMMF",
-    "333..22222FFMFFMMFFF",
-    "33333..222FFFFFFFFFF",
-    ".333333..2FFFFFFFFF.",
-    "...333333.FFFFFFF...",
-    ".....33333FFFFF.....",
-    ".......333FFF.......",
-    ".........3F.........",
-];
-
-const COLORS: Record<string, string | undefined> = {
-    M: theme.mint,
-    "1": theme.slab1,
-    "2": theme.slab2,
-    "3": theme.slab3,
-    F: theme.face,
-};
 
 // A terminal cell is about twice as tall as it is wide, so each cell draws TWO pixels:
 // "▀" paints its top half in the text colour and its bottom half in the background colour.

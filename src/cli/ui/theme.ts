@@ -1,18 +1,15 @@
-// Ink + Mint. Greys by role, mint as the single accent, green/red only for diffs and test results.
+// Neutral. Greys by role, no accent colour: emphasis comes from brightness.
+// Colour only in the logo (blue gradient) and in diffs and test results (green/red).
 export const theme = {
-    foreground: "#F5F6F7", // the user's prompt, headings
-    strong: "#D0D3D8", // tool names, code, the agent's replies
-    mute: "#8A8F98", // tool arguments, secondary text
-    faint: "#5C6068", // hints, line numbers, comments in code
-    mint: "#4FE3B0", // the accent: ❯, dots, cursor, the "y" key
-    mintDeep: "#2A8F72", // darker mint: a tool that is still running
-    slab1: "#2FAE8B", // logo: the three slabs of the cube's left face, lighter to darker
-    slab2: "#1F7D65",
-    slab3: "#145443",
-    face: "#13261F", // logo: the cube's dark right face behind the >_ prompt
-    ink: "#0B0D0C", // text drawn on top of mint
-    key: "#2A2E2C", // background of the "n" key
-    rule: "#1E2321", // lines above and below the input
+    foreground: "#F4F4F3", // the user's prompt, headings
+    strong: "#D4D4D2", // tool names, code, the agent's replies
+    mute: "#A3A3A0", // tool arguments, secondary text
+    faint: "#6B6B69", // hints, line numbers, comments in code
+    mint: "#F4F4F3", // the accent, now off-white: ❯, dots, cursor, the "y" key (rename once settled)
+    mintDeep: "#6B6B69", // a tool that is still running: dim until it finishes
+    ink: "#0A0A0A", // text drawn on top of the accent
+    key: "#262626", // background of the "n" key
+    rule: "#232323", // lines above and below the input
     add: "#4CB782",
     del: "#EB5757",
     addBg: "#16241F",
