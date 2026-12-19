@@ -44,8 +44,10 @@ export function describeError(err: any, model?: Model): string {
         const status = apiError.statusCode;
         if (status === undefined) return `Network error — could not reach ${host}.`;
         if (status === 401) {
-            const key = model?.provider.keyEnv ?? "the key for this provider";
-            return `${host} rejected the API key (401). Check ${key}.`;
+            const keyEnv = model?.provider.keyEnv;
+            if (!keyEnv) return `${host} rejected the API key (401).`;
+            const key = process.env[keyEnv] ?? "";
+            return `${host} rejected the API key (401). Check ${keyEnv}: ${key.length} characters, ends in "${key.slice(-4)}".`;
         }
         if (status === 429)
             return `Rate limited or out of quota at ${host} (429). Check your billing.`;
