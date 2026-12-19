@@ -68,14 +68,27 @@ const modelSettings = readModelSettings();
 
 const { keyEnv } = modelSettings.model.provider;
 if (!process.env[keyEnv]) {
-    fatal(
-        `no ${keyEnv} found (needed for ${modelSettings.model.name}).`,
-        `
+    const setKey =
+        process.platform === "win32"
+            ? `
+ Set it for this terminal (PowerShell):
+   $env:${keyEnv}="..."
+
+ Make it permanent (then open a new terminal):
+   setx ${keyEnv} "..."
+
+ In Git Bash, use the export line in ~/.bashrc instead:
+   echo 'export ${keyEnv}="..."' >> ~/.bashrc`
+            : `
  Set it for this shell:
    export ${keyEnv}="..."
 
  Make it permanent:
-   echo 'export ${keyEnv}="..."' >> ~/.zshrc   # or ~/.bashrc
+   echo 'export ${keyEnv}="..."' >> ~/.zshrc   # or ~/.bashrc`;
+
+    fatal(
+        `no ${keyEnv} found (needed for ${modelSettings.model.name}).`,
+        `${setKey}
 
  Or create a .env file in the folder you run kivo from:
    ${keyEnv}=...
