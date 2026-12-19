@@ -50,6 +50,7 @@ export const toolDefinitions = {
 export type ToolName = keyof typeof toolDefinitions;
 
 export const COMMAND_TIMEOUT_MINUTES = 5;
+const MAX_STREAM_CHARS = 20_000;
 
 function projectPath(cwd: string, path: string): string | null {
     const full = resolve(cwd, path);
@@ -111,7 +112,7 @@ export async function executeTool(name: ToolName, input: any, cwd: string) {
                 const note = timedOut
                     ? `\n(stopped after ${COMMAND_TIMEOUT_MINUTES} minutes: the command did not finish. It may be waiting for input or running forever, like a dev server.)`
                     : "";
-                const body = `stdout:\n${out}\nstderr:\n${err}${note}\n(exit code ${exitCode})`;
+                const body = `stdout:\n${capOutput(out)}\nstderr:\n${capOutput(err)}${note}\n(exit code ${exitCode})`;
 
                 return { output: body, isError: timedOut || exitCode !== 0 };
             }
@@ -123,6 +124,13 @@ export async function executeTool(name: ToolName, input: any, cwd: string) {
     } catch (err: any) {
         return { output: String(err?.message ?? err), isError: true };
     }
+}
+
+function capOutput(text: string): string {
+    if (text.length <= MAX_STREAM_CHARS) return text;
+    const half = MAX_STREAM_CHARS / 2;
+    const cut = text.length - MAX_STREAM_CHARS;
+    return `${text.slice(0, half)}\n[... ${cut} characters cut. Narrow the command, e.g. with | head or grep ...]\n${text.slice(-half)}`;
 }
 
 async function runCommand(command: string, cwd: string) {
