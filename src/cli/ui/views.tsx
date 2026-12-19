@@ -107,8 +107,8 @@ function CommandOutput({ output }: { output: string }) {
     const exitCode = output.match(/\(exit code (\d+)\)$/)?.[1] ?? "0";
 
     const text = stdout.trim() ? stdout : stderr;
-    const lines = dedent(text.split("\n").filter((l) => l.trim() !== ""));
-    const shown = lines.slice(-MAX_OUTPUT_LINES);
+    const lines = text.split("\n").filter((l) => l.trim() !== "");
+    const shown = dedent(lines.slice(-MAX_OUTPUT_LINES));
 
     const passed = text.match(/(\d+) pass/)?.[1];
     const failed = Number(text.match(/(\d+) fail/)?.[1] ?? 0);
@@ -180,7 +180,8 @@ function OutputLine({ line }: { line: string }) {
 
 // Remove the indentation every line shares, keep the rest (so nesting survives)
 function dedent(lines: string[]): string[] {
-    const indent = Math.min(...lines.map((l) => l.length - l.trimStart().length));
+    let indent = Infinity;
+    for (const l of lines) indent = Math.min(indent, l.length - l.trimStart().length);
     return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0));
 }
 
