@@ -1,5 +1,5 @@
-import { realpathSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { existsSync, realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { tool } from "ai";
 import z from "zod";
 import { isReadOnlyCommand } from "./readonly";
@@ -133,22 +133,47 @@ function capOutput(text: string): string {
     return `${text.slice(0, half)}\n[... ${cut} characters cut. Narrow the command, e.g. with | head or grep ...]\n${text.slice(-half)}`;
 }
 
+const isWindows = process.platform === "win32";
+
+function findBash(): string | undefined {
+    if (!isWindows) return "bash";
+    const git = Bun.which("git");
+    const candidates = [
+        git && join(dirname(git), "..", "bin", "bash.exe"),
+        join(process.env.ProgramFiles ?? "C:\\Program Files", "Git", "bin", "bash.exe"),
+    ];
+    return candidates.find((p) => p && existsSync(p)) || undefined;
+}
+
+const bash = findBash();
+
+function stopProcessTree(pid: number) {
+    try {
+        if (isWindows) Bun.spawnSync(["taskkill", "/T", "/F", "/PID", String(pid)]);
+        else process.kill(-pid, "SIGKILL");
+    } catch {}
+}
+
 async function runCommand(command: string, cwd: string) {
-    const proc = Bun.spawn(["bash", "-c", command], {
+    if (!bash) {
+        throw new Error(
+            "run_bash needs bash. Install Git for Windows (it includes Git Bash), then restart Kivo. Until then, only read_file, write_file and edit_file work.",
+        );
+    }
+
+    const proc = Bun.spawn([bash, "-c", command], {
         cwd,
         stdin: "ignore",
         stdout: "pipe",
         stderr: "pipe",
-        detached: true,
+        detached: !isWindows,
         env: { ...process.env, CI: "1", npm_config_yes: "true", NO_COLOR: "1" },
     });
 
     let timedOut = false;
     const timer = setTimeout(() => {
         timedOut = true;
-        try {
-            process.kill(-proc.pid, "SIGKILL");
-        } catch {}
+        stopProcessTree(proc.pid);
     }, COMMAND_TIMEOUT_MINUTES * 60_000);
 
     const [out, err, exitCode] = await Promise.all([
