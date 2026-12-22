@@ -42,12 +42,20 @@ export function Banner() {
             : process.cwd();
 
     return (
-        <Box marginTop={1} marginBottom={1} gap={4} alignItems="center">
+        <Box marginTop={1} marginBottom={1} gap={3} alignItems="center">
             <Mark />
-            <Box flexDirection="column">
+            <Box
+                flexDirection="column"
+                borderStyle="single"
+                borderColor={theme.rule}
+                borderTop={false}
+                borderBottom={false}
+                borderRight={false}
+                paddingLeft={3}
+            >
                 <Text>
                     <Text color={theme.foreground} bold>
-                        kivo
+                        Kivo
                     </Text>
                     <Text color={theme.faint}> v{pkg.version}</Text>
                 </Text>
